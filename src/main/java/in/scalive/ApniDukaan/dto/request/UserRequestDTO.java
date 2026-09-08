@@ -1,4 +1,4 @@
-package in.scalive.ApniDukaan.dto.request;
+ package in.scalive.ApniDukaan.dto.request;
 
 
 import jakarta.validation.constraints.Email;

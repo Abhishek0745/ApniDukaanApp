@@ -35,12 +35,7 @@ public class UserController {
     public UserController(UserService serv) {
 		this.serv = serv;
 	}
-	@PostMapping
-	public ResponseEntity<ApiResponseDTO<UserResponseDTO>> createUser(@Valid @RequestBody UserRequestDTO userRequest){
-		UserResponseDTO dto=serv.createUser(userRequest);
-	    ApiResponseDTO<UserResponseDTO>obj=ApiResponseDTO.success("User created successfully",dto);
-	    return new ResponseEntity<>(obj,HttpStatus.CREATED);
-	}
+	
 	@GetMapping("/{id}")
 	public ResponseEntity<ApiResponseDTO<UserResponseDTO>> getUserById(@PathVariable Long id){
 		UserResponseDTO dto=serv.getUserById(id);

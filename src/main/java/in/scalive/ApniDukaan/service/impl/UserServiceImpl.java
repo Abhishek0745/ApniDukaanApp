@@ -5,6 +5,7 @@ import java.util.List;
 import java.util.Optional;
 
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 
 import in.scalive.ApniDukaan.dto.request.UpdateUserRequestDTO;
@@ -19,11 +20,13 @@ import in.scalive.ApniDukaan.repository.UserRepository;
 @Service
 public class UserServiceImpl implements UserService {
 
-	private UserRepository userRepo;
+	private final UserRepository userRepo;
+	private final PasswordEncoder passwordEncoder;
 
 	@Autowired
-	public UserServiceImpl(UserRepository userRepo) {
+	public UserServiceImpl(UserRepository userRepo, PasswordEncoder passwordEncoder) {
 		this.userRepo = userRepo;
+		this.passwordEncoder = passwordEncoder;
 	}
 
 	private UserResponseDTO mapToResponse(User user) {
@@ -45,7 +48,8 @@ public class UserServiceImpl implements UserService {
 			throw new DuplicateResourceException("User", "email", userRequest.getEmail());
 		}
 		User user = User.builder().fullName(userRequest.getFullName()).email(userRequest.getEmail())
-				.password(userRequest.getPassword()).phone(userRequest.getPhone()).address(userRequest.getAddress())
+				.password(passwordEncoder.encode(userRequest.getPassword())).phone(userRequest.getPhone())
+				.address(userRequest.getAddress())
 				.build();
 
 		Cart cart = Cart.builder().user(user).build();
@@ -106,7 +110,7 @@ public class UserServiceImpl implements UserService {
 			if (userRequest.getPassword().isBlank()) {
 				throw new IllegalArgumentException("Password cannot be blank");
 			}
-			user.setPassword(userRequest.getPassword());
+			user.setPassword(passwordEncoder.encode(userRequest.getPassword()));
 		}
 		if (userRequest.getPhone() != null) {
 			if (userRequest.getPhone().isBlank()) {
@@ -118,11 +122,11 @@ public class UserServiceImpl implements UserService {
 			if (userRequest.getEmail().isBlank()) {
 				throw new IllegalArgumentException("Email cannot be blank");
 			}
-			//checking existing email
-			boolean res=userRepo.existsByEmail(userRequest.getEmail());
-			if(res==true) {
-				throw new DuplicateResourceException("User","email",userRequest.getEmail());
-			}			
+			// checking existing email
+			boolean res = userRepo.existsByEmail(userRequest.getEmail());
+			if (res == true) {
+				throw new DuplicateResourceException("User", "email", userRequest.getEmail());
+			}
 			user.setEmail(userRequest.getEmail());
 		}
 		if (userRequest.getAddress() != null) {
@@ -131,8 +135,8 @@ public class UserServiceImpl implements UserService {
 			}
 			user.setAddress(userRequest.getAddress());
 		}
-        User updatedUser= userRepo.save(user);
-        return mapToResponse(updatedUser);  
+		User updatedUser = userRepo.save(user);
+		return mapToResponse(updatedUser);
 	}
 
 	@Override
@@ -166,4 +170,3 @@ public class UserServiceImpl implements UserService {
 	}
 
 }
-

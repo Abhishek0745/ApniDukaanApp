@@ -2,7 +2,6 @@ package in.scalive.ApniDukaan.dto.response;
 
 import java.time.LocalDateTime;
 
-import in.scalive.ApniDukaan.dto.request.AddToCartRequestDTO;
 import lombok.AllArgsConstructor;
 import lombok.Builder;
 import lombok.Getter;

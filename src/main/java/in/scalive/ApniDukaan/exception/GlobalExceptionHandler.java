@@ -4,7 +4,7 @@ package in.scalive.ApniDukaan.exception;
 import java.time.LocalDateTime;
 import java.util.HashMap;
 import java.util.Map;
-
+import org.springframework.security.core.AuthenticationException;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.validation.FieldError;
@@ -60,6 +60,17 @@ public class GlobalExceptionHandler {
     	 .build();
     	 return new ResponseEntity<>(error,HttpStatus.BAD_REQUEST);
      }
+	 @ExceptionHandler(AuthenticationException.class)
+	 public ResponseEntity<ErrorResponse> handleAuthenticationException(AuthenticationException ex, HttpServletRequest request) {
+	     ErrorResponse error = ErrorResponse.builder()
+	         .timeStamp(LocalDateTime.now())
+	         .status(HttpStatus.UNAUTHORIZED.value())
+	         .error("Unauthorized")
+	         .message("Invalid email or password")
+	         .path(request.getRequestURI())
+	         .build();
+	     return new ResponseEntity<>(error, HttpStatus.UNAUTHORIZED);
+	 }
 	 @ExceptionHandler(InvalidOperationException.class)
      public ResponseEntity<ErrorResponse> handleInvalidOperationException(InvalidOperationException ex,HttpServletRequest request){
     	 ErrorResponse error=ErrorResponse.builder()
